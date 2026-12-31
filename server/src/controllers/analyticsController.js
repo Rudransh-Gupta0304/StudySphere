@@ -30,6 +30,45 @@ function isStudyEvent(event) {
   return event.category === 'study' || event.category === 'classes';
 }
 
+function toLocalDayKey(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function computeStudyStreak(events, tasks, referenceDate = new Date()) {
+  const activeDays = new Set();
+
+  for (const evt of events) {
+    if (isStudyEvent(evt) && evt.startDate) {
+      activeDays.add(toLocalDayKey(evt.startDate));
+    }
+  }
+  for (const task of tasks) {
+    if (task.completed && task.completedAt) {
+      activeDays.add(toLocalDayKey(task.completedAt));
+    }
+  }
+
+  let streak = 0;
+  const cursor = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  );
+
+  // If today has no logged activity yet, check starting from yesterday
+  if (!activeDays.has(toLocalDayKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  while (activeDays.has(toLocalDayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return streak;
+}
+
 export const getDashboardAnalytics = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const now = new Date();
@@ -60,6 +99,10 @@ export const getDashboardAnalytics = asyncHandler(async (req, res) => {
   const totalTasks = tasks.length;
   const completedTasks = tasks.filter((t) => t.completed).length;
   const pendingTasks = totalTasks - completedTasks;
+  const overdueTasks = tasks.filter(
+    (t) => !t.completed && t.dueDate && new Date(t.dueDate) < now
+  ).length;
+  const studyStreakDays = computeStudyStreak(events, tasks, now);
   const completionRate = totalTasks
     ? Math.round((completedTasks / totalTasks) * 100)
     : 0;
@@ -101,6 +144,8 @@ export const getDashboardAnalytics = asyncHandler(async (req, res) => {
         totalTasks,
         completedTasks,
         pendingTasks,
+        overdueTasks,
+        studyStreakDays,
         completionRate,
         activeSubjects: subjects.length,
         avgSyllabus,
