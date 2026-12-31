@@ -208,6 +208,42 @@ describe(
       assert.equal(meRes.body.data.user.email, emailA);
     });
 
+    it('Supports password change with verification and exports user data', async () => {
+      const wrongCurrent = await request(app)
+        .patch('/api/auth/password')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({
+          currentPassword: 'wrongpassword',
+          newPassword: 'newpassword456',
+        });
+      assert.equal(wrongCurrent.status, 401);
+
+      const changed = await request(app)
+        .patch('/api/auth/password')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({
+          currentPassword: 'password123',
+          newPassword: 'newpassword456',
+        });
+      assert.equal(changed.status, 200);
+      assert.ok(changed.body.data.token);
+      tokenA = changed.body.data.token;
+
+      const loginNew = await request(app).post('/api/auth/login').send({
+        email: emailA,
+        password: 'newpassword456',
+      });
+      assert.equal(loginNew.status, 200);
+
+      const exported = await request(app)
+        .get('/api/users/export')
+        .set('Authorization', `Bearer ${tokenA}`);
+      assert.equal(exported.status, 200);
+      assert.equal(exported.body.data.user.email, emailA);
+      assert.ok(Array.isArray(exported.body.data.subjects));
+      assert.ok(Array.isArray(exported.body.data.tasks));
+    });
+
     it('Executes full CRUD with user isolation and analytics calculation', async () => {
       const subRes = await request(app)
         .post('/api/subjects')
