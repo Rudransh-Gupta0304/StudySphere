@@ -39,6 +39,7 @@ export function SubjectsPage() {
     notes,
     addSubject,
     updateSubject,
+    updateSubjectProgress,
     deleteSubject,
   } = useStudy();
 
@@ -202,9 +203,37 @@ export function SubjectsPage() {
                           <span className="text-[var(--text-secondary)]">
                             Syllabus Progress
                           </span>
-                          <span className="font-semibold text-[var(--text-primary)]">
-                            {subject.syllabusCompleted}%
-                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateSubjectProgress(
+                                  subject.id,
+                                  Math.max(0, subject.syllabusCompleted - 5)
+                                )
+                              }
+                              aria-label={`Decrease ${subject.code} progress`}
+                              className="flex h-5 w-5 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                            >
+                              -
+                            </button>
+                            <span className="w-8 text-center font-semibold tabular-nums text-[var(--text-primary)]">
+                              {subject.syllabusCompleted}%
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateSubjectProgress(
+                                  subject.id,
+                                  Math.min(100, subject.syllabusCompleted + 5)
+                                )
+                              }
+                              aria-label={`Increase ${subject.code} progress`}
+                              className="flex h-5 w-5 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                            >
+                              +
+                            </button>
+                          </div>
                         </div>
                         <div className="h-2 overflow-hidden rounded-full bg-[var(--border-subtle)]">
                           <motion.div
