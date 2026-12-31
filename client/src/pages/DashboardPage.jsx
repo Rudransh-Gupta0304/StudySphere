@@ -9,6 +9,7 @@ import { UpcomingEventsCard } from '../components/UpcomingEventsCard';
 import { PendingAssignmentsCard } from '../components/PendingAssignmentsCard';
 import { RecentNotesCard } from '../components/RecentNotesCard';
 import { StudyProgressChart } from '../components/StudyProgressChart';
+import { StudyTimerCard } from '../components/StudyTimerCard';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { FormField, Input, Select } from '../components/ui/FormControls';
@@ -53,6 +54,7 @@ export function DashboardPage() {
     assignments,
     notes,
     weeklyStudyLogs,
+    dashboardSummary,
     addAssignment,
     toggleAssignmentComplete,
     deleteAssignment,
@@ -157,6 +159,22 @@ export function DashboardPage() {
                 {totalWeeklyHours.toFixed(1)}h / {profile.targetHoursPerWeek}h
               </span>{' '}
               weekly study goal
+              {dashboardSummary?.studyStreakDays > 0 && (
+                <>
+                  {' '}·{' '}
+                  <span className="font-medium text-[#10B981]">
+                    {dashboardSummary.studyStreakDays}-day streak
+                  </span>
+                </>
+              )}
+              {dashboardSummary?.overdueTasks > 0 && (
+                <>
+                  {' '}·{' '}
+                  <span className="font-medium text-rose-500">
+                    {dashboardSummary.overdueTasks} overdue
+                  </span>
+                </>
+              )}
             </p>
           </div>
 
@@ -272,6 +290,7 @@ export function DashboardPage() {
           </div>
 
           <div className="space-y-5 lg:col-span-5">
+            <StudyTimerCard />
             <UpcomingEventsCard
               events={upcomingEvents}
               subjectsMap={subjectsMap}
