@@ -43,6 +43,7 @@ export function NotesPage() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('all');
+  const [selectedTag, setSelectedTag] = useState('');
   const [sortBy, setSortBy] = useState('updated');
   const [pinnedOnly, setPinnedOnly] = useState(false);
 
@@ -56,12 +57,27 @@ export function NotesPage() {
     [subjects]
   );
 
+  const tagCounts = useMemo(() => {
+    const counts = new Map();
+    notes.forEach((n) => {
+      (n.tags || []).forEach((t) => {
+        counts.set(t, (counts.get(t) || 0) + 1);
+      });
+    });
+    return [...counts.entries()]
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+  }, [notes]);
+
   const filteredNotes = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return notes
       .filter((note) => {
         if (pinnedOnly && !note.pinned) return false;
         if (subjectFilter !== 'all' && note.subjectId !== subjectFilter) {
+          return false;
+        }
+        if (selectedTag && !(note.tags || []).includes(selectedTag)) {
           return false;
         }
         if (!q) return true;
@@ -76,7 +92,7 @@ export function NotesPage() {
         if (sortBy === 'title') return a.title.localeCompare(b.title);
         return new Date(b.updatedAt) - new Date(a.updatedAt);
       });
-  }, [notes, searchQuery, subjectFilter, sortBy, pinnedOnly]);
+  }, [notes, searchQuery, subjectFilter, selectedTag, sortBy, pinnedOnly]);
 
   const openCreateModal = () => {
     setEditingId(null);
@@ -204,6 +220,42 @@ export function NotesPage() {
             </button>
           </div>
         </div>
+
+        {/* Tag Filter Chips */}
+        {tagCounts.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSelectedTag('')}
+              className={cn(
+                'rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
+                !selectedTag
+                  ? 'bg-[var(--brand-primary)] text-white dark:text-slate-950'
+                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              All Tags
+            </button>
+            {tagCounts.map(({ tag, count }) => {
+              const active = selectedTag === tag;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setSelectedTag(active ? '' : tag)}
+                  className={cn(
+                    'rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
+                    active
+                      ? 'bg-[var(--brand-primary)] text-white dark:text-slate-950'
+                      : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  )}
+                >
+                  #{tag} ({count})
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Notes Grid */}
         {filteredNotes.length === 0 ? (
