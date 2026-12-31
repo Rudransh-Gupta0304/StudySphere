@@ -355,6 +355,47 @@ describe(
         .set('Authorization', `Bearer ${tokenA}`);
       assert.equal(dash.status, 200);
       assert.equal(dash.body.data.summary.completedTasks, 1);
+      assert.ok(dash.body.data.summary.studyStreakDays >= 1);
+
+      // Upcoming events & conflict detection
+      const futureStart = new Date(Date.now() + 2 * 3600000);
+      const futureEnd = new Date(Date.now() + 4 * 3600000);
+      const overlapStart = new Date(Date.now() + 3 * 3600000);
+      const overlapEnd = new Date(Date.now() + 5 * 3600000);
+
+      const ev1 = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({
+          title: 'Future Class A',
+          category: 'classes',
+          startDate: futureStart.toISOString(),
+          endDate: futureEnd.toISOString(),
+        });
+      const ev2 = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({
+          title: 'Overlapping Study B',
+          category: 'study',
+          startDate: overlapStart.toISOString(),
+          endDate: overlapEnd.toISOString(),
+        });
+      assert.equal(ev1.status, 201);
+      assert.equal(ev2.status, 201);
+
+      const upcomingRes = await request(app)
+        .get('/api/events/upcoming?days=7')
+        .set('Authorization', `Bearer ${tokenA}`);
+      assert.equal(upcomingRes.status, 200);
+      assert.ok(upcomingRes.body.data.conflicts.length >= 1);
+
+      await request(app)
+        .delete(`/api/events/${ev1.body.data.event._id}`)
+        .set('Authorization', `Bearer ${tokenA}`);
+      await request(app)
+        .delete(`/api/events/${ev2.body.data.event._id}`)
+        .set('Authorization', `Bearer ${tokenA}`);
 
       // Cleanup
       await request(app)
