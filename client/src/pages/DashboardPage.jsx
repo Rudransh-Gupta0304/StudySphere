@@ -56,11 +56,13 @@ export function DashboardPage() {
     weeklyStudyLogs,
     dashboardSummary,
     addAssignment,
+    updateAssignment,
     toggleAssignmentComplete,
     deleteAssignment,
   } = useStudy();
 
   const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState(null);
   const [taskForm, setTaskForm] = useState(() => ({
     title: '',
     subjectId: subjects[0]?.id || '',
@@ -112,16 +114,8 @@ export function DashboardPage() {
       )
     : 0;
 
-  const handleCreateTask = (e) => {
-    e.preventDefault();
-    if (!taskForm.title.trim()) return;
-    addAssignment({
-      title: taskForm.title.trim(),
-      subjectId: taskForm.subjectId,
-      dueDate: taskForm.dueDate,
-      priority: taskForm.priority,
-      progress: Number(taskForm.progress) || 0,
-    });
+  const openCreateTask = () => {
+    setEditingTaskId(null);
     setTaskForm({
       title: '',
       subjectId: subjects[0]?.id || '',
@@ -129,6 +123,37 @@ export function DashboardPage() {
       priority: 'Medium',
       progress: 0,
     });
+    setTaskModalOpen(true);
+  };
+
+  const openEditTask = (task) => {
+    setEditingTaskId(task.id);
+    setTaskForm({
+      title: task.title,
+      subjectId: task.subjectId || '',
+      dueDate: task.dueDate || TODAY_ISO_DATE,
+      priority: task.priority || 'Medium',
+      progress: task.progress ?? 0,
+    });
+    setTaskModalOpen(true);
+  };
+
+  const handleSaveTask = (e) => {
+    e.preventDefault();
+    if (!taskForm.title.trim()) return;
+    const payload = {
+      title: taskForm.title.trim(),
+      subjectId: taskForm.subjectId,
+      dueDate: taskForm.dueDate,
+      priority: taskForm.priority,
+      progress: Number(taskForm.progress) || 0,
+    };
+    if (editingTaskId) {
+      updateAssignment(editingTaskId, payload);
+    } else {
+      addAssignment(payload);
+    }
+    setEditingTaskId(null);
     setTaskModalOpen(false);
   };
 
@@ -179,7 +204,7 @@ export function DashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={() => setTaskModalOpen(true)}>
+            <Button onClick={openCreateTask}>
               <Plus className="h-4 w-4" />
               New Task
             </Button>
@@ -284,8 +309,9 @@ export function DashboardPage() {
               assignments={assignments}
               subjectsMap={subjectsMap}
               onToggleComplete={toggleAssignmentComplete}
+              onEdit={openEditTask}
               onDelete={deleteAssignment}
-              onAddClick={() => setTaskModalOpen(true)}
+              onAddClick={openCreateTask}
             />
           </div>
 
@@ -304,10 +330,10 @@ export function DashboardPage() {
         <Modal
           isOpen={taskModalOpen}
           onClose={() => setTaskModalOpen(false)}
-          title="Add Assignment or Task"
+          title={editingTaskId ? 'Edit Assignment' : 'Add Assignment or Task'}
           description="Track deadlines, priority, and completion progress."
         >
-          <form onSubmit={handleCreateTask} className="space-y-4">
+          <form onSubmit={handleSaveTask} className="space-y-4">
             <FormField label="Title" htmlFor="dash-task-title">
               <Input
                 id="dash-task-title"
@@ -407,7 +433,9 @@ export function DashboardPage() {
               >
                 Cancel
               </Button>
-              <Button type="submit">Create Task</Button>
+              <Button type="submit">
+                {editingTaskId ? 'Save Changes' : 'Create Task'}
+              </Button>
             </div>
           </form>
         </Modal>

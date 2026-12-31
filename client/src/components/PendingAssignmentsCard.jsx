@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Edit3, Plus, Trash2 } from 'lucide-react';
 import { Badge } from './Badge';
 import { Button } from './ui/Button';
 import { COMPLETED_COLOR } from '../utils/constants';
@@ -15,6 +15,7 @@ export function PendingAssignmentsCard({
   assignments,
   subjectsMap,
   onToggleComplete,
+  onEdit,
   onDelete,
   onAddClick,
 }) {
@@ -127,6 +128,16 @@ export function PendingAssignmentsCard({
                           >
                             {item.completed ? 'Done' : item.priority}
                           </Badge>
+                          {onEdit && (
+                            <button
+                              type="button"
+                              onClick={() => onEdit(item)}
+                              aria-label={`Edit ${item.title}`}
+                              className="rounded-md p-1 text-[var(--text-secondary)] opacity-0 transition-opacity hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                            >
+                              <Edit3 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
                           {onDelete && (
                             <button
                               type="button"
