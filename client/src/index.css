@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core surfaces — Clean, minimal SaaS */
+  --bg-app: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f1f5f9;
+  --bg-surface-hover: #eef2f6;
+  --bg-sidebar: #ffffff;
+  --bg-navbar: rgba(255, 255, 255, 0.86);
+
+  /* Borders & dividers */
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Typography */
+  --text-primary: #172033;
+  --text-secondary: #64748b;
+  --text-muted: #64748b;
+
+  /* Brand accents */
+  --brand-primary: #2563eb;
+  --brand-primary-hover: #1d4ed8;
+  --brand-primary-soft: rgba(37, 99, 235, 0.1);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(23, 32, 51, 0.04);
+  --shadow-md: 0 6px 18px -4px rgba(23, 32, 51, 0.08), 0 2px 6px -2px rgba(23, 32, 51, 0.04);
+  --shadow-lg: 0 16px 36px -8px rgba(23, 32, 51, 0.12), 0 4px 12px -4px rgba(23, 32, 51, 0.06);
+
+  /* Radii tokens */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+
+  /* Event & category vivid colors */
+  --cat-classes: #3b82f6;
+  --cat-assignments: #f59e0b;
+  --cat-exams: #ef4444;
+  --cat-study: #10b981;
+  --cat-personal: #a78bfa;
+  --cat-completed: #06b6d4;
+}
+
+[data-theme="dark"],
+.dark {
+  color-scheme: dark;
+
+  /* Core surfaces — Deep charcoal (not pure black) */
+  --bg-app: #111318;
+  --bg-surface: #20242e;
+  --bg-surface-subtle: #191c24;
+  --bg-surface-hover: #282d3a;
+  --bg-sidebar: #191c24;
+  --bg-navbar: rgba(25, 28, 36, 0.86);
+
+  /* Borders & dividers */
+  --border-subtle: #303541;
+  --border-strong: #3f4656;
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #a1a1aa;
+  --text-muted: #a1a1aa;
+
+  /* Brand accents */
+  --brand-primary: #60a5fa;
+  --brand-primary-hover: #3b82f6;
+  --brand-primary-soft: rgba(96, 165, 250, 0.16);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 20px -4px rgba(0, 0, 0, 0.45), 0 2px 6px -2px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 20px 44px -10px rgba(0, 0, 0, 0.6), 0 6px 16px -4px rgba(0, 0, 0, 0.4);
+
+  /* Event & category vivid colors (preserved identity in dark mode) */
+  --cat-classes: #3b82f6;
+  --cat-assignments: #f59e0b;
+  --cat-exams: #ef4444;
+  --cat-study: #10b981;
+  --cat-personal: #a78bfa;
+  --cat-completed: #06b6d4;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border-subtle);
+  }
+}
+
+/* Smooth theme transitions on surfaces and interactive elements */
+.theme-transition {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* Loading skeleton shimmer */
+@keyframes studysphere-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-surface-subtle) 25%,
+    var(--bg-surface-hover) 50%,
+    var(--bg-surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: studysphere-shimmer 1.6s ease-in-out infinite;
+}
+
+/* FullCalendar custom theme integration */
+.fc {
+  --fc-border-color: var(--border-subtle);
+  --fc-page-bg-color: transparent;
+  --fc-neutral-bg-color: var(--bg-surface-subtle);
+  --fc-list-event-hover-bg-color: var(--bg-surface-hover);
+  --fc-today-bg-color: rgba(37, 99, 235, 0.08);
+  --fc-now-indicator-color: #ef4444;
+  --fc-event-border-color: transparent;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+
+.dark .fc,
+[data-theme="dark"] .fc {
+  --fc-today-bg-color: rgba(96, 165, 250, 0.12);
+}
+
+.fc .fc-scrollgrid {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border-color: var(--border-subtle);
+}
+
+.fc .fc-col-header-cell {
+  background-color: var(--bg-surface-subtle);
+  padding: 0.5rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.fc .fc-daygrid-day-number,
+.fc .fc-timegrid-axis-cushion,
+.fc .fc-timegrid-slot-label-cushion {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.fc .fc-day-today .fc-daygrid-day-number {
+  background-color: var(--brand-primary);
+  color: #ffffff;
+  border-radius: 9999px;
+  width: 1.65rem;
+  height: 1.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.25rem;
+  font-weight: 600;
+}
+
+.fc .fc-event {
+  border-radius: 0.5rem;
+  padding: 2px 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+.fc .fc-event:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: var(--shadow-sm);
+}
+
+.fc .fc-daygrid-more-link {
+  color: var(--brand-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-color: var(--border-subtle);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
