@@ -14,10 +14,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Flame } from 'lucide-react';
+import { Download, Flame } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
+import { Button } from '../components/ui/Button';
 import { DataTable } from '../components/ui/DataTable';
 import { useStudy } from '../hooks/useStudy';
 import { useTheme } from '../hooks/useTheme';
@@ -154,6 +155,35 @@ export function AnalyticsPage() {
     },
   ];
 
+  const handleExportCsv = () => {
+    const header = [
+      'Course Code',
+      'Subject Name',
+      'Syllabus %',
+      'Study Hours',
+      'Tasks Completed',
+      'Total Tasks',
+      'Notes',
+    ];
+    const rows = subjectTableRows.map((r) => [
+      r.code,
+      `"${String(r.name).replace(/"/g, '""')}"`,
+      r.syllabusCompleted,
+      r.studyHours,
+      r.tasksDone,
+      r.tasksTotal,
+      r.noteCount,
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `studysphere-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <PageTransition>
       <motion.div
@@ -166,13 +196,24 @@ export function AnalyticsPage() {
           title="Progress & Analytics"
           subtitle="Visual insights into your study consistency, task completion, and subject-wise effort."
           action={
-            <div className="inline-flex items-center gap-2 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1.5 text-xs font-semibold text-[#10B981]">
-              <Flame className="h-3.5 w-3.5" />
-              <span>
-                {dashboardSummary?.studyStreakDays > 0
-                  ? `${dashboardSummary.studyStreakDays}-Day Study Streak`
-                  : `${daysHitTarget}/${weeklyStudyLogs.length || 7} Daily Targets Met`}
-              </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1.5 text-xs font-semibold text-[#10B981]">
+                <Flame className="h-3.5 w-3.5" />
+                <span>
+                  {dashboardSummary?.studyStreakDays > 0
+                    ? `${dashboardSummary.studyStreakDays}-Day Study Streak`
+                    : `${daysHitTarget}/${weeklyStudyLogs.length || 7} Daily Targets Met`}
+                </span>
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={handleExportCsv}
+                disabled={subjectTableRows.length === 0}
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </Button>
             </div>
           }
         />
