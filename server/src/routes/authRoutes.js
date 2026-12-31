@@ -8,11 +8,18 @@ import {
 } from '../controllers/authController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validationMiddleware.js';
+import { createRateLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const router = Router();
+const authRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  maxRequests: process.env.NODE_ENV === 'test' ? 200 : 30,
+  message: 'Too many authentication attempts. Please try again in 15 minutes.',
+});
 
 router.post(
   '/register',
+  authRateLimiter,
   [
     body('name')
       .trim()
@@ -35,6 +42,7 @@ router.post(
 
 router.post(
   '/login',
+  authRateLimiter,
   [
     body('email')
       .trim()
