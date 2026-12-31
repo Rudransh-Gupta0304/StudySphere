@@ -258,6 +258,14 @@ describe(
         .set('Authorization', `Bearer ${tokenB}`);
       assert.equal(crossSub.status, 404);
 
+      // Subject quick-progress endpoint
+      const progRes = await request(app)
+        .patch(`/api/subjects/${subjectId}/progress`)
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({ syllabusCompleted: 88 });
+      assert.equal(progRes.status, 200);
+      assert.equal(progRes.body.data.subject.syllabusCompleted, 88);
+
       const taskRes = await request(app)
         .post('/api/tasks')
         .set('Authorization', `Bearer ${tokenA}`)
@@ -327,9 +335,20 @@ describe(
       const noteRes = await request(app)
         .post('/api/notes')
         .set('Authorization', `Bearer ${tokenA}`)
-        .send({ title: 'DP Notes', content: 'Memoization', subjectId });
+        .send({
+          title: 'DP Notes',
+          content: 'Memoization',
+          subjectId,
+          tags: ['algorithms', 'dp'],
+        });
       assert.equal(noteRes.status, 201);
       noteId = noteRes.body.data.note._id;
+
+      const tagsRes = await request(app)
+        .get('/api/notes/tags')
+        .set('Authorization', `Bearer ${tokenA}`);
+      assert.equal(tagsRes.status, 200);
+      assert.ok(tagsRes.body.data.tags.some((t) => t.tag === 'algorithms'));
 
       const dash = await request(app)
         .get('/api/analytics/dashboard')
