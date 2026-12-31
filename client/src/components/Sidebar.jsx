@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { Logo } from './Logo';
+import { Tooltip } from './ui/Tooltip';
 import { useStudy } from '../hooks/useStudy';
 import { useAuth } from '../hooks/useAuth';
 import { cn } from '../utils/cn';
@@ -45,15 +46,15 @@ function getInitials(name = 'Student') {
 
 function NavItem({ item, collapsed, unreadCount, onNavigate }) {
   const Icon = item.icon;
-  return (
+  const linkNode = (
     <NavLink
       to={item.to}
       end={item.end}
       onClick={onNavigate}
-      title={collapsed ? item.label : undefined}
+      aria-label={item.label}
       className={({ isActive }) =>
         cn(
-          'group relative flex items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-150',
+          'group relative flex w-full items-center rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-150',
           collapsed ? 'justify-center px-2' : 'justify-between',
           isActive
             ? 'text-[var(--brand-primary)]'
@@ -105,6 +106,16 @@ function NavItem({ item, collapsed, unreadCount, onNavigate }) {
       )}
     </NavLink>
   );
+
+  if (collapsed) {
+    return (
+      <Tooltip content={item.label} placement="right" className="w-full">
+        {linkNode}
+      </Tooltip>
+    );
+  }
+
+  return linkNode;
 }
 
 export function Sidebar({ isOpen, onClose, collapsed, onToggleCollapse }) {
