@@ -455,6 +455,23 @@ export function StudyProvider({ children }) {
     [showToast, refreshAnalytics]
   );
 
+  const updateSubjectProgress = useCallback(
+    async (id, syllabusCompleted) => {
+      try {
+        const res = await subjectService.updateSubjectProgress(
+          id,
+          syllabusCompleted
+        );
+        const updated = normalizeSubject(res.subject);
+        setSubjects((prev) => prev.map((s) => (s.id === id ? updated : s)));
+        refreshAnalytics();
+      } catch (err) {
+        showToast(err.message || 'Failed to update progress', 'error');
+      }
+    },
+    [showToast, refreshAnalytics]
+  );
+
   const deleteSubject = useCallback(
     async (id) => {
       try {
@@ -585,6 +602,7 @@ export function StudyProvider({ children }) {
       deleteNote,
       addSubject,
       updateSubject,
+      updateSubjectProgress,
       deleteSubject,
       markNotificationRead,
       markAllNotificationsRead,
@@ -622,6 +640,7 @@ export function StudyProvider({ children }) {
       deleteNote,
       addSubject,
       updateSubject,
+      updateSubjectProgress,
       deleteSubject,
       markNotificationRead,
       markAllNotificationsRead,

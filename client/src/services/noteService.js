@@ -6,6 +6,11 @@ export const noteService = {
     return data.data;
   },
 
+  async getNoteTags() {
+    const { data } = await api.get('/notes/tags');
+    return data.data;
+  },
+
   async getNoteById(id) {
     const { data } = await api.get(`/notes/${id}`);
     return data.data;

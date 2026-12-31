@@ -29,6 +29,11 @@ export const taskService = {
     return data.data;
   },
 
+  async bulkUpdateStatus(taskIds, status) {
+    const { data } = await api.patch('/tasks/bulk-status', { taskIds, status });
+    return data.data;
+  },
+
   async deleteTask(id) {
     const { data } = await api.delete(`/tasks/${id}`);
     return data.data;

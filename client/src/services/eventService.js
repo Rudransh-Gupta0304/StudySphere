@@ -6,6 +6,11 @@ export const eventService = {
     return data.data;
   },
 
+  async getUpcomingEvents(days = 14) {
+    const { data } = await api.get('/events/upcoming', { params: { days } });
+    return data.data;
+  },
+
   async getEventById(id) {
     const { data } = await api.get(`/events/${id}`);
     return data.data;
