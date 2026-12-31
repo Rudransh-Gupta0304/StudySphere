@@ -6,6 +6,7 @@ import {
   getSubjectById,
   getSubjects,
   updateSubject,
+  updateSubjectProgress,
 } from '../controllers/subjectController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { validateRequest } from '../middleware/validationMiddleware.js';
@@ -49,6 +50,19 @@ router.put(
   ],
   validateRequest,
   updateSubject
+);
+
+router.patch(
+  '/:id/progress',
+  [
+    body('syllabusCompleted')
+      .notEmpty()
+      .withMessage('syllabusCompleted is required')
+      .isFloat({ min: 0, max: 100 })
+      .withMessage('Syllabus progress must be between 0 and 100'),
+  ],
+  validateRequest,
+  updateSubjectProgress
 );
 
 router.delete('/:id', deleteSubject);

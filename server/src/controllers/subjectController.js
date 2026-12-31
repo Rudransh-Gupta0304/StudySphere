@@ -113,6 +113,30 @@ export const updateSubject = asyncHandler(async (req, res) => {
   return sendSuccess(res, { subject }, 'Subject updated');
 });
 
+export const updateSubjectProgress = asyncHandler(async (req, res) => {
+  assertValidObjectId(req.params.id, 'subject ID');
+
+  const progress = Math.min(
+    100,
+    Math.max(0, Number(req.body.syllabusCompleted))
+  );
+  if (Number.isNaN(progress)) {
+    throw new ApiError(400, 'syllabusCompleted must be a valid number');
+  }
+
+  const subject = await Subject.findOneAndUpdate(
+    { _id: req.params.id, user: req.user._id },
+    { syllabusCompleted: progress },
+    { new: true, runValidators: true }
+  );
+
+  if (!subject) {
+    throw new ApiError(404, 'Subject not found');
+  }
+
+  return sendSuccess(res, { subject }, 'Subject progress updated');
+});
+
 export const deleteSubject = asyncHandler(async (req, res) => {
   assertValidObjectId(req.params.id, 'subject ID');
 
