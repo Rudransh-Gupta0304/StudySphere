@@ -2,13 +2,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { EVENT_CATEGORIES } from '../utils/constants';
+import { formatTimeShort } from '../utils/dateFormat';
 import { staggerItem } from '../utils/motion';
-
-function formatTime(isoString) {
-  if (!isoString) return '';
-  const date = new Date(isoString);
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
 
 export function ScheduleCard({ events, subjectsMap }) {
   return (
@@ -63,7 +58,7 @@ export function ScheduleCard({ events, subjectsMap }) {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                       <span className="font-medium tabular-nums text-[var(--text-primary)]">
-                        {formatTime(event.start)} – {formatTime(event.end)}
+                        {formatTimeShort(event.start)} – {formatTimeShort(event.end)}
                       </span>
                       {subject && (
                         <span

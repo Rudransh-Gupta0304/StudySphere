@@ -1,21 +1,8 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { EVENT_CATEGORIES } from '../utils/constants';
+import { formatDateShort, formatTimeShort } from '../utils/dateFormat';
 import { staggerItem } from '../utils/motion';
-
-function formatEventDate(isoString) {
-  const date = new Date(isoString);
-  return date.toLocaleDateString([], {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function formatEventTime(isoString) {
-  const date = new Date(isoString);
-  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-}
 
 export function UpcomingEventsCard({ events, subjectsMap }) {
   return (
@@ -67,8 +54,8 @@ export function UpcomingEventsCard({ events, subjectsMap }) {
                     </p>
                     <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                       {subject ? `${subject.code} · ` : ''}
-                      {formatEventDate(event.start)} at{' '}
-                      {formatEventTime(event.start)}
+                      {formatDateShort(event.start)} at{' '}
+                      {formatTimeShort(event.start)}
                     </p>
                   </div>
                 </div>
