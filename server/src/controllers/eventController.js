@@ -53,6 +53,43 @@ export const getEvents = asyncHandler(async (req, res) => {
   return sendSuccess(res, { events, count: events.length }, 'Events retrieved');
 });
 
+export const getUpcomingEvents = asyncHandler(async (req, res) => {
+  const days = Math.min(90, Math.max(1, Number(req.query.days) || 14));
+  const now = new Date();
+  const horizon = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
+
+  const events = await Event.find({
+    user: req.user._id,
+    startDate: { $gte: now, $lte: horizon },
+  })
+    .populate('subject', 'code name color')
+    .sort({ startDate: 1 });
+
+  const conflicts = [];
+  for (let i = 0; i < events.length - 1; i += 1) {
+    const current = events[i];
+    const next = events[i + 1];
+    if (
+      !current.allDay &&
+      !next.allDay &&
+      new Date(current.endDate) > new Date(next.startDate)
+    ) {
+      conflicts.push({
+        firstEventId: current._id,
+        secondEventId: next._id,
+        firstTitle: current.title,
+        secondTitle: next.title,
+      });
+    }
+  }
+
+  return sendSuccess(
+    res,
+    { events, count: events.length, conflicts, windowDays: days },
+    'Upcoming events retrieved'
+  );
+});
+
 export const getEventById = asyncHandler(async (req, res) => {
   assertValidObjectId(req.params.id, 'event ID');
 

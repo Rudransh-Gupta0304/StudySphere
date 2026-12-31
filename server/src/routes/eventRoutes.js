@@ -5,6 +5,7 @@ import {
   deleteEvent,
   getEventById,
   getEvents,
+  getUpcomingEvents,
   updateEvent,
 } from '../controllers/eventController.js';
 import { EVENT_TYPES } from '../models/Event.js';
@@ -17,6 +18,7 @@ const VALID_CATEGORIES = ['classes', 'assignments', 'exams', 'study', 'personal'
 router.use(protect);
 
 router.get('/', getEvents);
+router.get('/upcoming', getUpcomingEvents);
 router.get('/:id', getEventById);
 
 router.post(
