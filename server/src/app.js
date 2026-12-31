@@ -15,11 +15,13 @@ import {
   notFoundHandler,
 } from './middleware/errorMiddleware.js';
 import { securityHeaders } from './middleware/securityMiddleware.js';
+import { requestLogger } from './middleware/requestLogger.js';
 
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.use(securityHeaders);
+  app.use(requestLogger);
 
   const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
