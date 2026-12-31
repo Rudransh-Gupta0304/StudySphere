@@ -51,6 +51,7 @@ function createEmptyEventForm(startISO) {
     subjectId: '',
     start: toInputDateTime(start.toISOString()),
     end: toInputDateTime(end.toISOString()),
+    allDay: false,
     location: '',
     description: '',
   };
@@ -147,6 +148,7 @@ export function CalendarPage() {
       subjectId: evt.subjectId || '',
       start: toInputDateTime(evt.start),
       end: toInputDateTime(evt.end || evt.start),
+      allDay: Boolean(evt.allDay),
       location: evt.location || '',
       description: evt.description || '',
     });
@@ -163,6 +165,7 @@ export function CalendarPage() {
       subjectId: formState.subjectId,
       start: `${formState.start}:00`,
       end: formState.end ? `${formState.end}:00` : `${formState.start}:00`,
+      allDay: Boolean(formState.allDay),
       location: formState.location.trim(),
       description: formState.description.trim(),
     };
@@ -545,6 +548,24 @@ export function CalendarPage() {
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none"
                 />
               </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                id="calendar-event-allday"
+                type="checkbox"
+                checked={Boolean(formState.allDay)}
+                onChange={(e) =>
+                  setFormState((p) => ({ ...p, allDay: e.target.checked }))
+                }
+                className="h-4 w-4 rounded accent-[var(--brand-primary)]"
+              />
+              <label
+                htmlFor="calendar-event-allday"
+                className="text-xs font-medium text-[var(--text-secondary)] cursor-pointer"
+              >
+                All-day event
+              </label>
             </div>
 
             <div>
