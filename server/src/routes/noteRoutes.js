@@ -5,6 +5,7 @@ import {
   deleteNote,
   getNoteById,
   getNotes,
+  getNoteTags,
   togglePinNote,
   updateNote,
 } from '../controllers/noteController.js';
@@ -16,6 +17,7 @@ const router = Router();
 router.use(protect);
 
 router.get('/', getNotes);
+router.get('/tags', getNoteTags);
 router.get('/:id', getNoteById);
 
 router.post(

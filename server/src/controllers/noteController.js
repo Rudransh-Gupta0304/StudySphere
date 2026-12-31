@@ -175,3 +175,15 @@ export const deleteNote = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, { id: note._id }, 'Note deleted');
 });
+
+export const getNoteTags = asyncHandler(async (req, res) => {
+  const aggregated = await Note.aggregate([
+    { $match: { user: req.user._id } },
+    { $unwind: '$tags' },
+    { $group: { _id: '$tags', count: { $sum: 1 } } },
+    { $sort: { count: -1, _id: 1 } },
+    { $project: { _id: 0, tag: '$_id', count: 1 } },
+  ]);
+
+  return sendSuccess(res, { tags: aggregated }, 'Note tags retrieved');
+});
