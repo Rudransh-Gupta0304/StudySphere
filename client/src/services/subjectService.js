@@ -21,6 +21,13 @@ export const subjectService = {
     return data.data;
   },
 
+  async updateSubjectProgress(id, syllabusCompleted) {
+    const { data } = await api.patch(`/subjects/${id}/progress`, {
+      syllabusCompleted,
+    });
+    return data.data;
+  },
+
   async deleteSubject(id) {
     const { data } = await api.delete(`/subjects/${id}`);
     return data.data;

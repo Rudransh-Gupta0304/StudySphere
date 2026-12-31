@@ -39,4 +39,17 @@ export const authService = {
     const { data } = await api.patch('/users/preferences', payload);
     return data.data;
   },
+
+  async changePassword(payload) {
+    const { data } = await api.patch('/auth/password', payload);
+    if (data.data?.token) {
+      setStoredToken(data.data.token);
+    }
+    return data.data;
+  },
+
+  async exportUserData() {
+    const { data } = await api.get('/users/export');
+    return data.data;
+  },
 };
