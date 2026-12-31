@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import {
+  exportUserData,
   getProfile,
   updatePreferences,
   updateProfile,
@@ -38,5 +39,6 @@ router.put(
 
 router.patch('/preferences', updatePreferences);
 router.put('/preferences', updatePreferences);
+router.get('/export', exportUserData);
 
 export default router;

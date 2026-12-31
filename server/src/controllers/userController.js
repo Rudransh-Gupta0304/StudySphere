@@ -1,4 +1,8 @@
 import { User } from '../models/User.js';
+import { Subject } from '../models/Subject.js';
+import { Task } from '../models/Task.js';
+import { Event } from '../models/Event.js';
+import { Note } from '../models/Note.js';
 import { ApiError, asyncHandler, sendSuccess } from '../utils/apiResponse.js';
 
 const ALLOWED_PROFILE_FIELDS = [
@@ -75,4 +79,27 @@ export const updatePreferences = asyncHandler(async (req, res) => {
   );
 
   return sendSuccess(res, { user: user.toJSON() }, 'Preferences updated');
+});
+
+export const exportUserData = asyncHandler(async (req, res) => {
+  const userId = req.user._id;
+  const [subjects, tasks, events, notes] = await Promise.all([
+    Subject.find({ user: userId }).sort({ createdAt: 1 }),
+    Task.find({ user: userId }).sort({ dueDate: 1 }),
+    Event.find({ user: userId }).sort({ startDate: 1 }),
+    Note.find({ user: userId }).sort({ isPinned: -1, updatedAt: -1 }),
+  ]);
+
+  return sendSuccess(
+    res,
+    {
+      exportedAt: new Date().toISOString(),
+      user: req.user.toJSON(),
+      subjects,
+      tasks,
+      events,
+      notes,
+    },
+    'Academic data exported successfully'
+  );
 });
