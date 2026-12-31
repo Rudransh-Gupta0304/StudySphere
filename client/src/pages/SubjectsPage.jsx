@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   BookOpen,
@@ -7,6 +7,7 @@ import {
   Edit3,
   FileText,
   Plus,
+  Search,
   Trash2,
 } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
@@ -48,6 +49,35 @@ export function SubjectsPage() {
   const [formState, setFormState] = useState(createEmptySubject);
   const [detailSubject, setDetailSubject] = useState(null);
   const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('code');
+
+  const totalCredits = useMemo(
+    () => subjects.reduce((sum, s) => sum + (Number(s.credits) || 0), 0),
+    [subjects]
+  );
+
+  const visibleSubjects = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return subjects
+      .filter((s) => {
+        if (!q) return true;
+        return (
+          s.code.toLowerCase().includes(q) ||
+          s.name.toLowerCase().includes(q) ||
+          (s.instructor || '').toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        if (sortBy === 'progress') {
+          return (b.syllabusCompleted || 0) - (a.syllabusCompleted || 0);
+        }
+        if (sortBy === 'hours') {
+          return (b.studyHours || 0) - (a.studyHours || 0);
+        }
+        return a.code.localeCompare(b.code);
+      });
+  }, [subjects, searchQuery, sortBy]);
 
   const openCreateModal = () => {
     setEditingId(null);
@@ -107,7 +137,46 @@ export function SubjectsPage() {
           }
         />
 
-        {subjects.length === 0 ? (
+        {subjects.length > 0 && (
+          <div className="theme-transition flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5 shadow-[var(--shadow-sm)] sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 max-w-sm">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by course code, name, or instructor..."
+                aria-label="Search subjects"
+                className="theme-transition h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] pr-3 pl-8.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--brand-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-[var(--text-secondary)]">
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  {subjects.length}
+                </strong>{' '}
+                courses ·{' '}
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  {totalCredits}
+                </strong>{' '}
+                total credits
+              </span>
+              <select
+                aria-label="Sort subjects"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none"
+              >
+                <option value="code">Sort: Course Code</option>
+                <option value="progress">Sort: Syllabus %</option>
+                <option value="hours">Sort: Study Hours</option>
+              </select>
+            </div>
+          </div>
+        )}
+
+        {visibleSubjects.length === 0 ? (
           <EmptyState
             icon={BookOpen}
             title="No subjects added yet"
@@ -122,7 +191,7 @@ export function SubjectsPage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             <AnimatePresence mode="popLayout">
-              {subjects.map((subject) => {
+              {visibleSubjects.map((subject) => {
                 const linkedAssignments = assignments.filter(
                   (a) => a.subjectId === subject.id
                 );
