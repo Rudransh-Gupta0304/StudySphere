@@ -18,6 +18,7 @@ import { Flame } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
+import { DataTable } from '../components/ui/DataTable';
 import { useStudy } from '../hooks/useStudy';
 import { useTheme } from '../hooks/useTheme';
 import { COMPLETED_COLOR } from '../utils/constants';
@@ -30,6 +31,8 @@ export function AnalyticsPage() {
     assignments,
     weeklyStudyLogs,
     monthlyProductivity,
+    dashboardSummary,
+    notes,
     profile,
   } = useStudy();
 
@@ -83,6 +86,74 @@ export function AnalyticsPage() {
     (d) => d.hours >= d.target
   ).length;
 
+  const subjectTableRows = useMemo(
+    () =>
+      subjects.map((sub) => {
+        const subTasks = assignments.filter((a) => a.subjectId === sub.id);
+        const done = subTasks.filter((a) => a.completed).length;
+        const noteCount = notes.filter((n) => n.subjectId === sub.id).length;
+        return {
+          id: sub.id,
+          code: sub.code,
+          name: sub.name,
+          color: sub.color,
+          syllabusCompleted: sub.syllabusCompleted || 0,
+          studyHours: Number(sub.studyHours) || 0,
+          tasksDone: done,
+          tasksTotal: subTasks.length,
+          noteCount,
+        };
+      }),
+    [subjects, assignments, notes]
+  );
+
+  const subjectColumns = [
+    {
+      key: 'code',
+      label: 'Course',
+      sortable: true,
+      render: (row) => (
+        <span className="inline-flex items-center gap-2 font-medium">
+          <span
+            className="h-2.5 w-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: row.color }}
+          />
+          <span>{row.code}</span>
+          <span className="text-[var(--text-secondary)] font-normal">
+            {row.name}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: 'syllabusCompleted',
+      label: 'Syllabus %',
+      sortable: true,
+      align: 'right',
+      render: (row) => `${row.syllabusCompleted}%`,
+    },
+    {
+      key: 'studyHours',
+      label: 'Study Hours',
+      sortable: true,
+      align: 'right',
+      render: (row) => `${row.studyHours.toFixed(1)}h`,
+    },
+    {
+      key: 'tasksDone',
+      label: 'Tasks Done',
+      sortable: true,
+      align: 'right',
+      render: (row) => `${row.tasksDone} / ${row.tasksTotal}`,
+    },
+    {
+      key: 'noteCount',
+      label: 'Notes',
+      sortable: true,
+      align: 'right',
+    },
+  ];
+
   return (
     <PageTransition>
       <motion.div
@@ -98,7 +169,9 @@ export function AnalyticsPage() {
             <div className="inline-flex items-center gap-2 rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-3 py-1.5 text-xs font-semibold text-[#10B981]">
               <Flame className="h-3.5 w-3.5" />
               <span>
-                {daysHitTarget}/{weeklyStudyLogs.length || 7} Daily Targets Met
+                {dashboardSummary?.studyStreakDays > 0
+                  ? `${dashboardSummary.studyStreakDays}-Day Study Streak`
+                  : `${daysHitTarget}/${weeklyStudyLogs.length || 7} Daily Targets Met`}
               </span>
             </div>
           }
@@ -414,6 +487,28 @@ export function AnalyticsPage() {
             </div>
           </motion.section>
         </div>
+
+        {/* Row 3: Sortable Subject Comparison Table */}
+        <motion.section
+          variants={staggerItem}
+          className="theme-transition rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-sm)]"
+        >
+          <div className="mb-4">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Subject Performance Comparison
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Click column headers to sort by syllabus progress, study hours, tasks, or notes
+            </p>
+          </div>
+          <DataTable
+            columns={subjectColumns}
+            data={subjectTableRows}
+            defaultSortKey="syllabusCompleted"
+            defaultSortDir="desc"
+            emptyMessage="Add subjects to compare course progress and study effort."
+          />
+        </motion.section>
       </motion.div>
     </PageTransition>
   );
