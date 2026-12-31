@@ -13,6 +13,7 @@ export const getTasks = asyncHandler(async (req, res) => {
     subject,
     dueBefore,
     dueAfter,
+    overdue,
     sort = 'dueDate',
     page = 1,
     limit = 100,
@@ -20,8 +21,18 @@ export const getTasks = asyncHandler(async (req, res) => {
 
   const filter = { user: req.user._id };
 
-  if (status && TASK_STATUSES.includes(status)) {
-    filter.status = status;
+  if (overdue === 'true') {
+    filter.completed = false;
+    filter.dueDate = { $lt: new Date() };
+  } else {
+    if (status && TASK_STATUSES.includes(status)) {
+      filter.status = status;
+    }
+    if (dueBefore || dueAfter) {
+      filter.dueDate = {};
+      if (dueAfter) filter.dueDate.$gte = new Date(dueAfter);
+      if (dueBefore) filter.dueDate.$lte = new Date(dueBefore);
+    }
   }
   if (priority) {
     filter.priority = priority;
@@ -29,11 +40,6 @@ export const getTasks = asyncHandler(async (req, res) => {
   if (subject) {
     assertValidObjectId(subject, 'subject filter ID');
     filter.subject = subject;
-  }
-  if (dueBefore || dueAfter) {
-    filter.dueDate = {};
-    if (dueAfter) filter.dueDate.$gte = new Date(dueAfter);
-    if (dueBefore) filter.dueDate.$lte = new Date(dueBefore);
   }
 
   const sortOptions = {
@@ -244,4 +250,40 @@ export const deleteTask = asyncHandler(async (req, res) => {
   }
 
   return sendSuccess(res, { id: task._id }, 'Task deleted');
+});
+
+export const bulkUpdateTaskStatus = asyncHandler(async (req, res) => {
+  const { taskIds, status } = req.body;
+
+  if (!Array.isArray(taskIds) || taskIds.length === 0) {
+    throw new ApiError(400, 'taskIds must be a non-empty array');
+  }
+  if (!TASK_STATUSES.includes(status)) {
+    throw new ApiError(400, 'Invalid task status');
+  }
+
+  for (const id of taskIds) {
+    assertValidObjectId(id, 'task ID');
+  }
+
+  const isCompleted = status === 'completed';
+  const update = {
+    status,
+    completed: isCompleted,
+    completedAt: isCompleted ? new Date() : null,
+  };
+  if (isCompleted) {
+    update.progress = 100;
+  }
+
+  const result = await Task.updateMany(
+    { _id: { $in: taskIds }, user: req.user._id },
+    { $set: update }
+  );
+
+  return sendSuccess(
+    res,
+    { modifiedCount: result.modifiedCount, status },
+    'Tasks updated'
+  );
 });

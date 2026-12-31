@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import {
+  bulkUpdateTaskStatus,
   createTask,
   deleteTask,
   getTaskById,
@@ -17,6 +18,19 @@ const router = Router();
 router.use(protect);
 
 router.get('/', getTasks);
+router.patch(
+  '/bulk-status',
+  [
+    body('taskIds')
+      .isArray({ min: 1 })
+      .withMessage('taskIds must be a non-empty array'),
+    body('status')
+      .isIn(TASK_STATUSES)
+      .withMessage(`Status must be one of: ${TASK_STATUSES.join(', ')}`),
+  ],
+  validateRequest,
+  bulkUpdateTaskStatus
+);
 router.get('/:id', getTaskById);
 
 router.post(
