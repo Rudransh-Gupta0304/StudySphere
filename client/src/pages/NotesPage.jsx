@@ -20,6 +20,12 @@ import { useStudy } from '../hooks/useStudy';
 import { cn } from '../utils/cn';
 import { MOTION_EASE } from '../utils/motion';
 
+function getNoteMetrics(content = '') {
+  const words = content.trim() ? content.trim().split(/\s+/).length : 0;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+  return { words, minutes };
+}
+
 function createEmptyNote(defaultSubjectId = '') {
   return {
     title: '',
@@ -281,6 +287,7 @@ export function NotesPage() {
                   ? subjectsMap[note.subjectId]
                   : null;
                 const accent = subject?.color || '#3B82F6';
+                const metrics = getNoteMetrics(note.content);
                 return (
                   <motion.article
                     key={note.id}
@@ -367,12 +374,8 @@ export function NotesPage() {
 
                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-[11px] text-[var(--text-secondary)]">
                       <span className="truncate">
-                        Created{' '}
-                        {new Date(note.createdAt).toLocaleDateString([], {
-                          month: 'short',
-                          day: 'numeric',
-                        })}{' '}
-                        · Updated{' '}
+                        {metrics.words} words · {metrics.minutes} min read ·{' '}
+                        Updated{' '}
                         {new Date(note.updatedAt).toLocaleDateString([], {
                           month: 'short',
                           day: 'numeric',
@@ -441,9 +444,15 @@ export function NotesPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
-                Content
-              </label>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                  Content
+                </label>
+                <span className="text-[11px] tabular-nums text-[var(--text-secondary)]">
+                  {getNoteMetrics(formState.content).words} words · ~
+                  {getNoteMetrics(formState.content).minutes} min read
+                </span>
+              </div>
               <textarea
                 rows={8}
                 required
