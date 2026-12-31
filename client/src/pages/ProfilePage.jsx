@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   FileText,
   GraduationCap,
+  Lock,
   Save,
   Target,
 } from 'lucide-react';
@@ -11,6 +12,7 @@ import { PageTransition } from '../components/PageTransition';
 import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/ui/Button';
 import { useStudy } from '../hooks/useStudy';
+import { authService } from '../services/authService';
 import { SUBJECT_COLOR_PRESETS } from '../utils/constants';
 
 function getInitials(name = 'Student') {
@@ -23,9 +25,16 @@ function getInitials(name = 'Student') {
 }
 
 export function ProfilePage() {
-  const { profile, subjects, notes, assignments, updateProfile } = useStudy();
+  const { profile, subjects, notes, assignments, updateProfile, showToast } =
+    useStudy();
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   const formState = draft ?? profile;
   const setFormState = (updater) => {
@@ -51,6 +60,36 @@ export function ProfilePage() {
       setDraft(null);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePasswordChange = async (e) => {
+    e.preventDefault();
+    if (passwordForm.newPassword.length < 6) {
+      showToast('New password must be at least 6 characters', 'error');
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      showToast('New password and confirmation do not match', 'error');
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      await authService.changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setPasswordForm({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+      });
+      showToast('Password updated successfully');
+    } catch (err) {
+      showToast(err.message || 'Unable to update password', 'error');
+    } finally {
+      setUpdatingPassword(false);
     }
   };
 
@@ -297,6 +336,94 @@ export function ProfilePage() {
             </form>
           </section>
         </div>
+
+        {/* Account Security: Change Password */}
+        <section className="theme-transition rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-sm)]">
+          <div className="flex items-center gap-2">
+            <Lock className="h-4 w-4 text-[var(--brand-primary)]" />
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Account Security
+            </h2>
+          </div>
+          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+            Update your password by verifying your current credentials.
+          </p>
+
+          <form
+            onSubmit={handlePasswordChange}
+            className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3"
+          >
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                Current Password
+              </label>
+              <input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={passwordForm.currentPassword}
+                onChange={(e) =>
+                  setPasswordForm((p) => ({
+                    ...p,
+                    currentPassword: e.target.value,
+                  }))
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                New Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={passwordForm.newPassword}
+                onChange={(e) =>
+                  setPasswordForm((p) => ({
+                    ...p,
+                    newPassword: e.target.value,
+                  }))
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]">
+                Confirm New Password
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={passwordForm.confirmPassword}
+                onChange={(e) =>
+                  setPasswordForm((p) => ({
+                    ...p,
+                    confirmPassword: e.target.value,
+                  }))
+                }
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--brand-primary)] focus:outline-none"
+              />
+            </div>
+
+            <div className="flex justify-end sm:col-span-3">
+              <Button
+                type="submit"
+                variant="secondary"
+                disabled={updatingPassword}
+              >
+                <Lock className="h-3.5 w-3.5" />
+                {updatingPassword ? 'Updating...' : 'Update Password'}
+              </Button>
+            </div>
+          </form>
+        </section>
       </div>
     </PageTransition>
   );
