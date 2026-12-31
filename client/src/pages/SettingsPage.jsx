@@ -1,4 +1,4 @@
-import { Bell, Layout, LogOut, Moon, Server, Sun } from 'lucide-react';
+import { Bell, Keyboard, Layout, LogOut, Moon, Server, Sun } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { PageHeader } from '../components/PageHeader';
 import { ToggleSwitch } from '../components/ui/ToggleSwitch';
@@ -267,6 +267,37 @@ export function SettingsPage() {
             </div>
           </section>
         </div>
+
+        {/* Keyboard Shortcuts Reference */}
+        <section className="theme-transition rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-sm)]">
+          <div className="flex items-center gap-2">
+            <Keyboard className="h-4 w-4 text-[var(--brand-primary)]" />
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
+              Keyboard Shortcuts
+            </h2>
+          </div>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Navigate StudySphere faster using built-in keyboard commands.
+          </p>
+
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            {[
+              { keys: 'Ctrl + K', desc: 'Open Command Palette' },
+              { keys: 'Esc', desc: 'Close modal or dropdown' },
+              { keys: 'Enter', desc: 'Run highlighted command / add tag' },
+            ].map((item) => (
+              <div
+                key={item.keys}
+                className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3.5 py-2.5 text-xs"
+              >
+                <span className="text-[var(--text-secondary)]">{item.desc}</span>
+                <kbd className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                  {item.keys}
+                </kbd>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </PageTransition>
   );
