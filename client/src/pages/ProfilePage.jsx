@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   BookOpen,
   CheckCircle2,
+  Download,
   FileText,
   GraduationCap,
   Lock,
@@ -35,6 +36,7 @@ export function ProfilePage() {
     confirmPassword: '',
   });
   const [updatingPassword, setUpdatingPassword] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const formState = draft ?? profile;
   const setFormState = (updater) => {
@@ -93,12 +95,44 @@ export function ProfilePage() {
     }
   };
 
+  const handleExportData = async () => {
+    setExporting(true);
+    try {
+      const payload = await authService.exportUserData();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json',
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `studysphere-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('Academic data exported as JSON', 'info');
+    } catch (err) {
+      showToast(err.message || 'Failed to export data', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <PageTransition>
       <div className="space-y-6">
         <PageHeader
           title="Student Profile"
           subtitle="Manage your personal details, academic program information, and weekly study targets."
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={exporting}
+              onClick={handleExportData}
+            >
+              <Download className="h-3.5 w-3.5" />
+              {exporting ? 'Exporting...' : 'Export My Data'}
+            </Button>
+          }
         />
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
