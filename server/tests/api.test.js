@@ -277,6 +277,38 @@ describe(
       assert.equal(doneRes.status, 200);
       assert.equal(doneRes.body.data.task.completed, true);
 
+      // Overdue task filter & bulk-status update
+      const overdueTask = await request(app)
+        .post('/api/tasks')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({
+          title: 'Overdue Reading',
+          subjectId,
+          dueDate: new Date(Date.now() - 86400000).toISOString(),
+          priority: 'Medium',
+        });
+      assert.equal(overdueTask.status, 201);
+      const overdueTaskId = overdueTask.body.data.task._id;
+
+      const overdueList = await request(app)
+        .get('/api/tasks?overdue=true')
+        .set('Authorization', `Bearer ${tokenA}`);
+      assert.equal(overdueList.status, 200);
+      assert.ok(
+        overdueList.body.data.tasks.some((t) => t._id === overdueTaskId)
+      );
+
+      const bulkRes = await request(app)
+        .patch('/api/tasks/bulk-status')
+        .set('Authorization', `Bearer ${tokenA}`)
+        .send({ taskIds: [overdueTaskId], status: 'completed' });
+      assert.equal(bulkRes.status, 200);
+      assert.equal(bulkRes.body.data.modifiedCount, 1);
+
+      await request(app)
+        .delete(`/api/tasks/${overdueTaskId}`)
+        .set('Authorization', `Bearer ${tokenA}`);
+
       const now = new Date();
       const later = new Date(now.getTime() + 3600000);
       const evtRes = await request(app)
