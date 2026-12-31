@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Bell, Check, CheckCheck, Trash2 } from 'lucide-react';
+import { Bell, Check, CheckCheck, Search, Trash2 } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
 import { PageHeader } from '../components/PageHeader';
 import { Button } from '../components/ui/Button';
@@ -20,14 +20,24 @@ export function NotificationsPage() {
   } = useStudy();
 
   const [filter, setFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const filtered = useMemo(() => {
-    if (filter === 'unread') return notifications.filter((n) => !n.read);
-    if (filter === 'all') return notifications;
-    return notifications.filter((n) => n.category === filter);
-  }, [notifications, filter]);
+    const q = searchQuery.trim().toLowerCase();
+    return notifications.filter((n) => {
+      if (filter === 'unread' && n.read) return false;
+      if (filter !== 'all' && filter !== 'unread' && n.category !== filter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        n.title.toLowerCase().includes(q) ||
+        (n.description || '').toLowerCase().includes(q)
+      );
+    });
+  }, [notifications, filter, searchQuery]);
 
   const filterOptions = [
     { id: 'all', label: `All (${notifications.length})` },
@@ -66,23 +76,37 @@ export function NotificationsPage() {
           }
         />
 
-        {/* Filter Bar */}
-        <div className="flex flex-wrap items-center gap-2">
-          {filterOptions.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setFilter(opt.id)}
-              className={cn(
-                'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                filter === opt.id
-                  ? 'bg-[var(--brand-primary)] text-white dark:text-slate-950'
-                  : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              )}
-            >
-              {opt.label}
-            </button>
-          ))}
+        {/* Filter & Search Bar */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            {filterOptions.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setFilter(opt.id)}
+                className={cn(
+                  'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                  filter === opt.id
+                    ? 'bg-[var(--brand-primary)] text-white dark:text-slate-950'
+                    : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search notifications..."
+              aria-label="Search notifications"
+              className="theme-transition h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] pr-3 pl-8.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--brand-primary)] focus:outline-none"
+            />
+          </div>
         </div>
 
         {/* Notification List */}
