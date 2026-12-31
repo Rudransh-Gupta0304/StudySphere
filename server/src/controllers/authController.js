@@ -86,3 +86,37 @@ export const logout = asyncHandler(async (_req, res) => {
   clearAuthCookie(res);
   return sendSuccess(res, null, 'Logged out successfully');
 });
+
+export const changePassword = asyncHandler(async (req, res) => {
+  assertDbReady();
+  const { currentPassword, newPassword } = req.body;
+
+  const user = await User.findById(req.user._id).select('+password');
+  if (!user) {
+    throw new ApiError(404, 'User account not found');
+  }
+
+  const isMatch = await user.comparePassword(currentPassword);
+  if (!isMatch) {
+    throw new ApiError(401, 'Current password is incorrect');
+  }
+
+  if (currentPassword === newPassword) {
+    throw new ApiError(
+      400,
+      'New password must be different from your current password'
+    );
+  }
+
+  user.password = newPassword;
+  await user.save();
+
+  const token = signToken(user._id);
+  setAuthCookie(res, token);
+
+  return sendSuccess(
+    res,
+    { token },
+    'Password updated successfully'
+  );
+});

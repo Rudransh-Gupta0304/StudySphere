@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import {
+  changePassword,
   getMe,
   login,
   logout,
@@ -55,6 +56,21 @@ router.post(
 );
 
 router.get('/me', protect, getMe);
+router.patch(
+  '/password',
+  protect,
+  authRateLimiter,
+  [
+    body('currentPassword')
+      .notEmpty()
+      .withMessage('Current password is required'),
+    body('newPassword')
+      .isLength({ min: 6 })
+      .withMessage('New password must be at least 6 characters long'),
+  ],
+  validateRequest,
+  changePassword
+);
 router.post('/logout', logout);
 
 export default router;
