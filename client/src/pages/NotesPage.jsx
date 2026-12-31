@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  Copy,
+  CopyPlus,
   Edit3,
   FileText,
   Pin,
@@ -45,6 +47,7 @@ export function NotesPage() {
     updateNote,
     deleteNote,
     togglePinNote,
+    showToast,
   } = useStudy();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -137,6 +140,25 @@ export function NotesPage() {
       ...p,
       tags: p.tags.filter((t) => t !== tagToRemove),
     }));
+  };
+
+  const handleCopyNote = async (note) => {
+    try {
+      await navigator.clipboard.writeText(`${note.title}\n\n${note.content}`);
+      showToast('Note copied to clipboard', 'info');
+    } catch {
+      showToast('Unable to access clipboard', 'error');
+    }
+  };
+
+  const handleDuplicateNote = async (note) => {
+    await addNote({
+      title: `${note.title} (Copy)`,
+      subjectId: note.subjectId || '',
+      content: note.content,
+      tags: note.tags || [],
+      pinned: false,
+    });
   };
 
   const handleSubmit = (e) => {
@@ -331,6 +353,24 @@ export function NotesPage() {
                               )}
                             />
                           </motion.button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyNote(note)}
+                            aria-label={`Copy ${note.title}`}
+                            title="Copy note"
+                            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                          >
+                            <Copy className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDuplicateNote(note)}
+                            aria-label={`Duplicate ${note.title}`}
+                            title="Duplicate note"
+                            className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                          >
+                            <CopyPlus className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEditModal(note)}
