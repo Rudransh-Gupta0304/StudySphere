@@ -11,6 +11,7 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { StudyProvider } from './context/StudyContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { MainLayout } from './layouts/MainLayout';
 import { Skeleton } from './components/ui/Skeleton';
 import { DashboardPage } from './pages/DashboardPage';
@@ -74,7 +75,8 @@ function AnimatedRoutes() {
 
 export function App() {
   return (
-    <MotionConfig reducedMotion="user">
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <AuthProvider>
           <StudyProvider>
@@ -97,6 +99,7 @@ export function App() {
         </AuthProvider>
       </ThemeProvider>
     </MotionConfig>
+    </ErrorBoundary>
   );
 }
 
