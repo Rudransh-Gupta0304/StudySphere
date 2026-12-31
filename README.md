@@ -2,6 +2,15 @@
 
 StudySphere is a full-stack **MERN** student productivity SaaS platform featuring a minimalist, motion-designed React 19 + Tailwind CSS 4 frontend and a secure Express + MongoDB + JWT REST API backend.
 
+### Highlights
+- **Interactive Academic Workspace:** Dashboard with live MongoDB KPIs, Pomodoro Focus Timer with session logging, `Ctrl+K` Command Palette, FullCalendar (Month/Week/Day + drag-and-drop + all-day events), searchable Notes with tag chips & reading time, Subjects with inline syllabus progress, Recharts Analytics with sortable subject comparison & CSV export, and an in-app Notification Center.
+- **Security & Observability:** JWT + HTTP-only cookies, `bcryptjs` hashing, auth rate limiting, HTTP security headers, structured request logging, Change Password flow, and JSON academic data export.
+- **Performance & Quality:** Route-level `React.lazy` + Vite vendor chunk splitting, global `ErrorBoundary`, skip-to-content accessibility, GitHub Actions CI, and automated unit + MongoDB Atlas integration tests.
+
+### Documentation
+- [REST API Reference](docs/API.md)
+- [Production Deployment Checklist (Atlas + Render + Vercel)](docs/DEPLOYMENT.md)
+
 ---
 
 ## Technology Stack
