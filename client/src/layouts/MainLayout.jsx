@@ -15,6 +15,12 @@ export function MainLayout() {
 
   return (
     <div className="theme-transition flex min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--brand-primary)] focus:px-3.5 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
       <CommandPalette />
       <Sidebar
         isOpen={sidebarOpen}
@@ -26,8 +32,10 @@ export function MainLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNavbar onMenuClick={() => setSidebarOpen(true)} />
         <main
+          id="main-content"
+          tabIndex={-1}
           className={cn(
-            'flex-1 overflow-x-hidden px-4 sm:px-6 lg:px-8',
+            'flex-1 overflow-x-hidden px-4 focus:outline-none sm:px-6 lg:px-8',
             preferences.compactMode ? 'py-4' : 'py-6'
           )}
         >
