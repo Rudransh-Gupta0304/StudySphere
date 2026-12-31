@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from '../components/Sidebar';
 import { TopNavbar } from '../components/TopNavbar';
+import { CommandPalette } from '../components/CommandPalette';
 import { ErrorState } from '../components/ui/ErrorState';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useStudy } from '../hooks/useStudy';
@@ -14,6 +15,7 @@ export function MainLayout() {
 
   return (
     <div className="theme-transition flex min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
+      <CommandPalette />
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
