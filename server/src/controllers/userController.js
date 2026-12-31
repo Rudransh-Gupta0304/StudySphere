@@ -75,7 +75,7 @@ export const updatePreferences = asyncHandler(async (req, res) => {
   const user = await User.findByIdAndUpdate(
     req.user._id,
     { preferences: currentPrefs },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
 
   return sendSuccess(res, { user: user.toJSON() }, 'Preferences updated');

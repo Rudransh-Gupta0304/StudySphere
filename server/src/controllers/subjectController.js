@@ -103,7 +103,7 @@ export const updateSubject = asyncHandler(async (req, res) => {
   const subject = await Subject.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
     updates,
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
 
   if (!subject) {
@@ -127,7 +127,7 @@ export const updateSubjectProgress = asyncHandler(async (req, res) => {
   const subject = await Subject.findOneAndUpdate(
     { _id: req.params.id, user: req.user._id },
     { syllabusCompleted: progress },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
 
   if (!subject) {
