@@ -12,6 +12,7 @@ import {
   Edit3,
   MapPin,
   Plus,
+  Search,
   Trash2,
 } from 'lucide-react';
 import { PageTransition } from '../components/PageTransition';
@@ -71,6 +72,7 @@ export function CalendarPage() {
   );
   const [calendarTitle, setCalendarTitle] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Modals
   const [formModalOpen, setFormModalOpen] = useState(false);
@@ -86,11 +88,19 @@ export function CalendarPage() {
   );
 
   const filteredEvents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return events
-      .filter(
-        (evt) =>
-          selectedCategory === 'all' || evt.category === selectedCategory
-      )
+      .filter((evt) => {
+        if (selectedCategory !== 'all' && evt.category !== selectedCategory) {
+          return false;
+        }
+        if (!q) return true;
+        return (
+          evt.title.toLowerCase().includes(q) ||
+          (evt.location || '').toLowerCase().includes(q) ||
+          (evt.description || '').toLowerCase().includes(q)
+        );
+      })
       .map((evt) => {
         const cat = EVENT_CATEGORIES[evt.category] || EVENT_CATEGORIES.classes;
         return {
@@ -98,13 +108,14 @@ export function CalendarPage() {
           title: evt.title,
           start: evt.start,
           end: evt.end,
+          allDay: Boolean(evt.allDay),
           backgroundColor: cat.color,
           borderColor: cat.color,
           textColor: '#ffffff',
           extendedProps: { ...evt },
         };
       });
-  }, [events, selectedCategory]);
+  }, [events, selectedCategory, searchQuery]);
 
   const getApi = () => calendarRef.current?.getApi();
 
@@ -231,8 +242,9 @@ export function CalendarPage() {
             />
           </div>
 
-          {/* Category filter chips */}
-          <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-3">
+          {/* Category filter chips + search */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+            <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
@@ -273,6 +285,19 @@ export function CalendarPage() {
                 </button>
               );
             })}
+            </div>
+
+            <div className="relative w-full sm:w-56">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-secondary)]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter events..."
+                aria-label="Filter calendar events"
+                className="theme-transition h-8 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--brand-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
+              />
+            </div>
           </div>
         </div>
 
